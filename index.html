@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We're Not Really Strangers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f1eb 0%, #ede4d3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #8b2635;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(-45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7, #dda0dd, #ff9ff3);
+            background-size: 400% 400%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 4s ease-in-out infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #8b2635;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #8b2635;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: #a63344;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .level-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .level-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #8b2635;
+            text-transform: uppercase;
+        }
+
+        .level-description {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            padding: 0 20px;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            width: 350px;
+            height: 200px;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.level-1 {
+            background: linear-gradient(135deg, #d4a574 0%, #c49660 100%);
+        }
+
+        .card.level-2 {
+            background: linear-gradient(135deg, #d4819a 0%, #c7708a 100%);
+        }
+
+        .card.level-3 {
+            background: linear-gradient(135deg, #c49eb0 0%, #b58ba1 100%);
+        }
+
+        .card.extras {
+            background: linear-gradient(135deg, #a8c7e0 0%, #95b5d1 100%);
+        }
+
+        .card.wildcard {
+            background: linear-gradient(135deg, #e6b876 0%, #d4a764 100%);
+        }
+
+        .card-level {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .card-category {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .card-question {
+            font-size: 1.1rem;
+            font-weight: bold;
+            line-height: 1.4;
+            color: #2c1810;
+        }
+
+        .deck-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .deck-counter {
+            font-weight: bold;
+            color: #8b2635;
+        }
+
+        .game-complete {
+            text-align: center;
+            background: rgba(139, 38, 53, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+
+        .final-card-container {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                width: 300px;
+                height: 180px;
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .card-question {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">We're Not Really Strangers</h1>
+            <p class="subtitle"> I love you</p>
+            
+            <div class="instructions">
+                <p><strong>Instructions:</strong></p>
+                <p>• Each "player" takes their own copy of the cards or one player holds up a question for each person to answer. One person asks a question verbally.</p>
+                <p>• Alternate asking and answering the questions, following the order of the levels, until the deck is complete.</p>
+                <p>• <strong>Wildcards:</strong> Spread throughout the three levels. If a wildcard is drawn, the person who drew it must complete the instructions unless otherwise noted.</p>
+                <p>• <strong>Dig Deeper Cards:</strong> Encourage transparency if you want the person talking to dig deeper and share more. Can be used once per level.</p>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button class="btn" id="startGame">Start Game</button>
+            <button class="btn" id="nextCard" disabled>Draw Card</button>
+            <button class="btn" id="resetGame">Reset Game</button>
+        </div>
+
+        <div class="level-indicator" id="levelIndicator" style="display: none;">
+            <div class="level-text" id="levelText"></div>
+            <div class="level-description" id="levelDescription"></div>
+        </div>
+
+        <div class="deck-info" id="deckInfo" style="display: none;">
+            <div class="deck-counter" id="deckCounter"></div>
+            <div class="current-level" id="currentLevel"></div>
+        </div>
+
+        <div class="card-container" id="cardContainer" style="display: none;">
+            <div class="card" id="currentCard">
+                <div class="card-level" id="cardLevel"></div>
+                <div class="card-question" id="cardQuestion"></div>
+                <div class="card-category" id="cardCategory"></div>
+            </div>
+        </div>
+
+        <div class="game-complete" id="gameComplete" style="display: none;">
+            <h2>🎉 Game Complete! 🎉</h2>
+            <p>You've completed all three levels and truly gotten to know each other better.</p>
+            <div class="final-card-container">
+                <div class="card extras" id="finalCard">
+                    <div class="card-level">FINAL CARD</div>
+                    <div class="card-question">Use at the end of the game.</div>
+                    <div class="card-category">REFLECTION</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class WNRSGame {
+            constructor() {
+                this.currentLevel = 1;
+                this.currentCardIndex = 0;
+                this.gameStarted = false;
+                
+                this.cards = {
+                    level1: [
+                        { question: "How would the person closest to you describe you in three words?", category: "PERCEPTION" },
+                        { question: "What type of social situation makes you feel the most awkward?", category: "PERCEPTION" },
+                        { question: "What do you think I have been binge watching lately?", category: "PERCEPTION" },
+                        { question: "What do you think has been my go-to snack during this time?", category: "PERCEPTION" },
+                        { question: "What time do you think I have been waking up these days?", category: "PERCEPTION" },
+                        { question: "Do you think I am mainly cooking or getting take out/delivery nowadays?", category: "PERCEPTION" },
+                        { question: "What's the first thing you noticed about me?", category: "PERCEPTION" },
+                        { question: "If you were to buy me a present, knowing nothing about me other than what I look like, what would it be?", category: "PERCEPTION" },
+                        { question: "Do I look kind? Explain.", category: "PERCEPTION" },
+                        { question: "Do I seem like someone who would get a name tattooed on myself? Why or why not?", category: "PERCEPTION" },
+                        { question: "Finish the sentence: Just by looking at you I'd think ________________", category: "PERCEPTION" },
+                        { question: "What about me intrigues you?", category: "PERCEPTION" },
+                        { question: "What was your first impression of me?", category: "PERCEPTION" },
+                        { question: "What was your first impression of me online vs IRL?", category: "PERCEPTION" },
+                        { question: "How would you describe what you think my type is in three words?", category: "PERCEPTION" },
+                        { question: "What does my Instagram tell you about me?", category: "PERCEPTION" }
+                    ],
+                    level2: [
+                        { question: "What is your favorite memory from your childhood?", category: "CONNECTION" },
+                        { question: "What is something you are passionate about?", category: "CONNECTION" },
+                        { question: "What takes someone from a friend to a best friend for you?", category: "CONNECTION" },
+                        { question: "What have you let go of this year that's made a positive change in your life?", category: "CONNECTION" },
+                        { question: "What question are you trying to answer in your life right now?", category: "CONNECTION" },
+                        { question: "Has a quote ever changed your world view? Which one?", category: "CONNECTION" },
+                        { question: "What are you most excited for today? Big or small.", category: "CONNECTION" },
+                        { question: "What would feel best to fully accept in this current moment?", category: "CONNECTION" },
+                        { question: "What's the most fun you've had during this time?", category: "CONNECTION" },
+                        { question: "What's the most valuable lesson this time has taught you so far?", category: "CONNECTION" },
+                        { question: "What's been the hardest part of all this for you? Permission to vent.", category: "CONNECTION" },
+                        { question: "What movie do you wish you'd never seen so you can watch it for the first time with me?", category: "CONNECTION" },
+                        { question: "What's been the kindest thing someone has done for you?", category: "CONNECTION" },
+                        { question: "What has been the kindest thing you have done for yourself in the last month?", category: "CONNECTION" },
+                        { question: "If money was not an issue, what is one big dream or idea you would execute this year?", category: "CONNECTION" },
+                        { question: "What are you better at than most people you know? Permission to brag.", category: "CONNECTION" },
+                        { question: "What do you wish you could spend more time doing?", category: "CONNECTION" },
+                        { question: "WILDCARD: Write down the three most important things to you in a relationship (30 sec) compare.", category: "CONNECTION" },
+                        { question: "WILDCARD: Write down a dating pet peeve (30 sec). Compare.", category: "CONNECTION" },
+                        { question: "What did the people who raised you teach you about love?", category: "HONEST DATING" },
+                        { question: "What has being single taught you about yourself if anything from your past?", category: "HONEST DATING" },
+                        { question: "Something that brought a smile to my face this week was ______.", category: "HONEST DATING" },
+                        { question: "What title would you give this chapter in your life?", category: "HONEST DATING" },
+                        { question: "What been your happiest memory this past year?", category: "HONEST DATING" }
+                    ],
+                    level3: [
+                        { question: "What is one part of your personality you do not use often?", category: "REFLECTION" },
+                        { question: "What do you admire most about me? (Both players)", category: "REFLECTION" },
+                        { question: "If you made a playlist for me, what 3 songs would be on it?", category: "REFLECTION" },
+                        { question: "How can I best be here for you during this season of life?", category: "REFLECTION" },
+                        { question: "What did you learn about yourself while playing this game?", category: "REFLECTION" },
+                        { question: "What did I help you learn about yourself?", category: "REFLECTION" },
+                        { question: "What about me is the hardest for you to understand?", category: "REFLECTION" },
+                        { question: "How would you describe me to a stranger?", category: "REFLECTION" },
+                        { question: "What do you think our most important similarities are?", category: "REFLECTION" },
+                        { question: "How would you describe me to your family?", category: "REFLECTION" },
+                        { question: "What about me is the hardest for you to understand?", category: "REFLECTION" },
+                        { question: "Admit something, what parts of yourself do you see in me?", category: "REFLECTION" },
+                        { question: "What question were you most afraid to answer?", category: "REFLECTION" },
+                        { question: "When this game is over, what will be something you will remember about me?", category: "REFLECTION" },
+                        { question: "Why do you think we met?", category: "REFLECTION" },
+                        { question: "What about my profile made you swipe right?", category: "REFLECTION" },
+                        { question: "What do you think my greatest fear is?", category: "REFLECTION" },
+                        { question: "What do you think I should know about myself that perhaps I'm unaware of?", category: "REFLECTION" },
+                        { question: "What makes you feel closer to me?", category: "REFLECTION" },
+                        { question: "What do you admire most about me?", category: "REFLECTION" },
+                        { question: "What do you think my defining characteristic is?", category: "REFLECTION" },
+                        { question: "What can we create together?", category: "REFLECTION" },
+                        { question: "What answer of mine made you light up?", category: "REFLECTION" },
+                        { question: "What's the most attractive quality about me that isn't physical?", category: "REFLECTION" },
+                        { question: "WILDCARD: Based on what you learned re-write each other's dating app bios. (30 sec)", category: "REFLECTION" },
+                        { question: "Am I like you expected me to be?", category: "REFLECTION" },
+                        { question: "What do you think my weakness is?", category: "REFLECTION" },
+                        { question: "WILDCARD: Draw your favorite memory with me. Compare.", category: "REFLECTION" }
+                    ]
+                };
+                
+                this.wildcards = [
+                    { question: "WILDCARD: Staring contest. First to smile must reveal what their room looks like in this very moment.", category: "WILDCARD" },
+                    { question: "WILDCARD: Share your most played song at the moment.", category: "WILDCARD" },
+                    { question: "WILDCARD: What is one positive and negative thing about me?", category: "WILDCARD" },
+                    { question: "WILDCARD: What is your biggest turn-off?", category: "WILDCARD" },
+                    { question: "WILDCARD: What makes you the happiest?", category: "WILDCARD" },
+                    { question: "WILDCARD: What's one thing you're insecure about?", category: "WILDCARD" },
+                    { question: "WILDCARD: What's something you love about yourself?", category: "WILDCARD" },
+                    { question: "WILDCARD: What's something you're thankful for?", category: "WILDCARD" },
+                    { question: "WILDCARD: When was the last time you cried and why?", category: "WILDCARD" },
+                    { question: "WILDCARD: Share a favorite memory of yours. Compare. (Both)", category: "WILDCARD" },
+                    { question: "WILDCARD: Show the first photo in your camera roll. Explain.", category: "WILDCARD" },
+                    { question: "WILDCARD: Take a selfie together", category: "WILDCARD" },
+                    { question: "WILDCARD: Think of something that you dislike that most people don't. On the count of 3 say it out loud.", category: "WILDCARD" },
+                    { question: "WILDCARD: What's your favorite song lyric that comes to your mind from the top of your head?", category: "WILDCARD" },
+                    { question: "WILDCARD: Write down your number one goal for the next month. Compare.", category: "WILDCARD" }
+                ];
+                
+                this.finalCard = { question: "Each person writes a message to the other right now but don't read it out. Exchange", category: "FINAL CARD" };
+
+                this.levelDescriptions = {
+                    1: "This level is about gaining perspective on what first impressions we give off and challenging the assumptions we make about others.",
+                    2: "This level is about asking the rarely asked questions and connecting on a deeper level.",
+                    3: "Time to reflect on your game experience and what you have learned during the game."
+                };
+
+                this.shuffleCards();
+                this.shuffleWildcards();
+                this.insertWildcardsIntoLevels();
+                this.initEventListeners();
+            }
+
+            shuffleCards() {
+                Object.keys(this.cards).forEach(level => {
+                    this.cards[level] = this.cards[level].sort(() => Math.random() - 0.5);
+                });
+            }
+
+            shuffleWildcards() {
+                this.wildcards = this.wildcards.sort(() => Math.random() - 0.5);
+            }
+
+            insertWildcardsIntoLevels() {
+                // Insert wildcards randomly into each level
+                let wildcardIndex = 0;
+                
+                // Insert 3-4 wildcards into level 1
+                for (let i = 0; i < 3 && wildcardIndex < this.wildcards.length; i++) {
+                    const insertPos = Math.floor(Math.random() * (this.cards.level1.length + 1));
+                    this.cards.level1.splice(insertPos, 0, this.wildcards[wildcardIndex]);
+                    wildcardIndex++;
+                }
+                
+                // Insert 4-5 wildcards into level 2
+                for (let i = 0; i < 4 && wildcardIndex < this.wildcards.length; i++) {
+                    const insertPos = Math.floor(Math.random() * (this.cards.level2.length + 1));
+                    this.cards.level2.splice(insertPos, 0, this.wildcards[wildcardIndex]);
+                    wildcardIndex++;
+                }
+                
+                // Insert remaining wildcards into level 3
+                while (wildcardIndex < this.wildcards.length) {
+                    const insertPos = Math.floor(Math.random() * (this.cards.level3.length + 1));
+                    this.cards.level3.splice(insertPos, 0, this.wildcards[wildcardIndex]);
+                    wildcardIndex++;
+                }
+            }
+
+            initEventListeners() {
+                document.getElementById('startGame').addEventListener('click', () => this.startGame());
+                document.getElementById('nextCard').addEventListener('click', () => this.nextCard());
+                document.getElementById('resetGame').addEventListener('click', () => this.resetGame());
+            }
+
+            startGame() {
+                this.gameStarted = true;
+                this.currentLevel = 1;
+                this.currentCardIndex = 0;
+                
+                document.getElementById('startGame').disabled = true;
+                document.getElementById('nextCard').disabled = false;
+                
+                this.showLevel();
+                this.drawCard();
+            }
+
+            showLevel() {
+                const levelIndicator = document.getElementById('levelIndicator');
+                const levelText = document.getElementById('levelText');
+                const levelDescription = document.getElementById('levelDescription');
+                const deckInfo = document.getElementById('deckInfo');
+                
+                levelIndicator.style.display = 'block';
+                deckInfo.style.display = 'flex';
+                
+                levelText.textContent = `Level ${this.currentLevel} (${this.getLevelName()})`;
+                levelDescription.textContent = this.levelDescriptions[this.currentLevel];
+                
+                this.updateDeckInfo();
+            }
+
+            getLevelName() {
+                const names = { 1: 'Perception', 2: 'Connection', 3: 'Reflection' };
+                return names[this.currentLevel];
+            }
+
+            drawCard() {
+                const levelKey = `level${this.currentLevel}`;
+                const currentLevelCards = this.cards[levelKey];
+                
+                if (this.currentCardIndex >= currentLevelCards.length) {
+                    this.nextLevel();
+                    return;
+                }
+
+                const card = currentLevelCards[this.currentCardIndex];
+                this.displayCard(card);
+                this.currentCardIndex++;
+            }
+
+            displayCard(card) {
+                const cardContainer = document.getElementById('cardContainer');
+                const currentCard = document.getElementById('currentCard');
+                const cardLevel = document.getElementById('cardLevel');
+                const cardQuestion = document.getElementById('cardQuestion');
+                const cardCategory = document.getElementById('cardCategory');
+
+                cardContainer.style.display = 'flex';
+                
+                currentCard.className = `card level-${this.currentLevel}`;
+                if (card.question.includes('WILDCARD') || card.category === 'WILDCARD') {
+                    currentCard.className += ' wildcard';
+                }
+                
+                cardLevel.textContent = `Level ${this.currentLevel}`;
+                cardQuestion.textContent = card.question;
+                cardCategory.textContent = card.category;
+
+                this.updateDeckInfo();
+            }
+
+            updateDeckInfo() {
+                const deckCounter = document.getElementById('deckCounter');
+                const currentLevel = document.getElementById('currentLevel');
+                const totalCards = this.cards[`level${this.currentLevel}`].length;
+                
+                deckCounter.textContent = `Card ${this.currentCardIndex + 1} of ${totalCards}`;
+                currentLevel.textContent = `Current Level: ${this.currentLevel} - ${this.getLevelName()}`;
+            }
+
+            nextLevel() {
+                this.currentLevel++;
+                this.currentCardIndex = 0;
+                
+                if (this.currentLevel > 3) {
+                    this.endGame();
+                    return;
+                }
+                
+                this.showLevel();
+                this.drawCard();
+            }
+
+            nextCard() {
+                if (this.currentLevel <= 3) {
+                    this.drawCard();
+                } else {
+                    this.endGame();
+                }
+            }
+
+            endGame() {
+                document.getElementById('cardContainer').style.display = 'none';
+                document.getElementById('levelIndicator').style.display = 'none';
+                document.getElementById('deckInfo').style.display = 'none';
+                document.getElementById('gameComplete').style.display = 'block';
+                document.getElementById('nextCard').disabled = true;
+                
+                // Display the final card
+                const finalCardElement = document.getElementById('finalCard');
+                const finalCardQuestion = finalCardElement.querySelector('.card-question');
+                finalCardQuestion.textContent = this.finalCard.question;
+            }
+
+            resetGame() {
+                this.gameStarted = false;
+                this.currentLevel = 1;
+                this.currentCardIndex = 0;
+                
+                document.getElementById('startGame').disabled = false;
+                document.getElementById('nextCard').disabled = true;
+                document.getElementById('cardContainer').style.display = 'none';
+                document.getElementById('levelIndicator').style.display = 'none';
+                document.getElementById('deckInfo').style.display = 'none';
+                document.getElementById('gameComplete').style.display = 'none';
+                
+                this.shuffleCards();
+                this.shuffleWildcards();
+                this.insertWildcardsIntoLevels();
+            }
+        }
+
+        // Initialize the game when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            new WNRSGame();
+        });
+    </script>
+</body>
+</html>
